@@ -339,16 +339,21 @@ export default function LandingPage() {
             <p className="mx-auto mt-3 max-w-xl text-[15.5px] leading-relaxed text-white/85">
               Create an account, or explore the seeded demo profile with 45 days of realistic history.
             </p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Link href="/register">
-                <Button size="lg" variant="secondary" className="border-white/30 bg-white/15 text-white hover:bg-white/25 hover:text-white">
-                  Create free account
-                </Button>
+            <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+              <Link
+                href="/register"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white px-6 py-3 text-sm font-bold text-[#17251f] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                Create free account
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
               </Link>
-              <Link href="/login">
-                <Button size="lg" className="bg-white text-brand-strong hover:bg-white/90">
-                  Open demo
-                </Button>
+              <Link
+                href="/login"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/55 bg-transparent px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                Explore the 45-day demo
               </Link>
             </div>
           </div>
