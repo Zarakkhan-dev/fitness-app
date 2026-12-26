@@ -70,9 +70,9 @@ export default function LandingPage() {
   const { resolved, toggle } = useTheme();
 
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas">
+    <div className="landing-page flex min-h-dvh flex-col bg-canvas">
       {/* ---------------------------------------------------------- header */}
-      <header className="sticky top-0 z-40 border-b border-line bg-[color-mix(in_srgb,var(--c-canvas)_85%,transparent)] backdrop-blur-md">
+      <header className="landing-header sticky top-0 z-40 border-b border-line bg-[color-mix(in_srgb,var(--c-canvas)_85%,transparent)] backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
           <div className="flex items-center gap-2.5">
             <BrandMark size={34} />
@@ -100,7 +100,7 @@ export default function LandingPage() {
       </header>
 
       {/* ----------------------------------------------------------- hero */}
-      <section className="relative overflow-hidden">
+      <section className="landing-hero relative overflow-hidden">
         <div
           className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[820px] -translate-x-1/2 rounded-full opacity-40 blur-3xl"
           style={{ background: 'radial-gradient(circle, var(--c-brand) 0%, transparent 65%)' }}
