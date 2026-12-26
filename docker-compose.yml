@@ -1,0 +1,26 @@
+services:
+  mepro:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "10000:10000"
+    environment:
+      NODE_ENV: production
+      PORT: 10000
+      API_PORT: 5000
+      MONGODB_URI: ${MONGODB_URI}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:10000}
+      AI_ENABLED: ${AI_ENABLED:-true}
+      AI_CACHE_DIR: /app/backend/.cache/models
+      UPLOAD_DIR: /app/backend/uploads
+    volumes:
+      - mepro_uploads:/app/backend/uploads
+      - mepro_models:/app/backend/.cache/models
+    restart: unless-stopped
+
+volumes:
+  mepro_uploads:
+  mepro_models:
