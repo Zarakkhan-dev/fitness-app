@@ -365,3 +365,36 @@
 @media (min-width: 640px) and (max-width: 1023px) {
   .landing-hero > div { gap: 2.5rem; }
 }
+
+
+/* App-wide layout rhythm and responsive safeguards */
+#main-content {
+  max-width: 1560px;
+  min-width: 0;
+}
+#main-content > * { min-width: 0; }
+#main-content h1 {
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+#main-content h2, #main-content h3 { letter-spacing: -.025em; }
+#main-content [class*="grid-cols-"] { min-width: 0; }
+#main-content .card { min-width: 0; }
+@media (min-width: 1024px) {
+  .lg\\:pl-60 { padding-left: 16.5rem; }
+  aside.fixed.inset-y-0.left-0 { width: 16.5rem; }
+  #main-content { padding-top: 2rem; }
+}
+@media (max-width: 1023px) {
+  #main-content { padding-top: 1.25rem; }
+}
+@media (max-width: 639px) {
+  #main-content { padding-left: 1rem; padding-right: 1rem; padding-bottom: calc(7.25rem + env(safe-area-inset-bottom)); }
+  #main-content h1 { font-size: clamp(1.55rem, 7vw, 2rem); }
+  #main-content .card { padding: clamp(.9rem, 4vw, 1.15rem); }
+  #main-content .overflow-x-auto { overscroll-behavior-x: contain; }
+  .landing-page section { scroll-margin-top: 5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-page a, .auth-page a { transition: color .18s ease, opacity .18s ease; }
+}
