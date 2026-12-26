@@ -39,6 +39,8 @@ ENV PORT=10000
 ENV API_PORT=5000
 ENV HOSTNAME=0.0.0.0
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV UPLOAD_DIR=/app/data/uploads
+ENV AI_CACHE_DIR=/app/data/models
 WORKDIR /app
 
 # Runtime dependencies only. Keep backend node_modules because Transformers.js
