@@ -14,6 +14,11 @@ COPY --from=backend-deps /workspace/mepro-backend/node_modules ./node_modules
 COPY mepro-backend/ ./
 RUN npm run build
 
+FROM node:22-bookworm-slim AS backend-runtime-deps
+WORKDIR /workspace/mepro-backend
+COPY mepro-backend/package*.json ./
+RUN npm ci --omit=dev
+
 FROM node:22-bookworm-slim AS web-deps
 WORKDIR /workspace/mepro-web
 COPY mepro-web/package*.json ./
@@ -38,7 +43,7 @@ WORKDIR /app
 
 # Runtime dependencies only. Keep backend node_modules because Transformers.js
 # and ONNX Runtime load native binaries at runtime.
-COPY --from=backend-deps /workspace/mepro-backend/node_modules ./backend/node_modules
+COPY --from=backend-runtime-deps /workspace/mepro-backend/node_modules ./backend/node_modules
 COPY --from=backend-build /workspace/mepro-backend/dist ./backend/dist
 COPY --from=backend-build /workspace/mepro-backend/package.json ./backend/package.json
 COPY --from=web-build /workspace/mepro-web/.next/standalone ./web/
