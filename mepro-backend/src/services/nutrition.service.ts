@@ -164,10 +164,40 @@ export async function searchFoods(query: FoodSearchQuery): Promise<{
   };
   const sort = sorts[query.sort ?? 'health'] ?? sorts.health;
 
-  const [items, total] = await Promise.all([
+  let [items, total] = await Promise.all([
     Food.find(filter).sort(sort).skip(skip).limit(limit).lean(),
     Food.countDocuments(filter),
   ]);
+
+  // If spelling or transliteration produces no lexical hit, let Xenova
+  // compare the query against a bounded catalogue sample instead of returning
+  // an empty screen immediately.
+  if (query.search && items.length === 0 && isAiAvailable()) {
+    try {
+      const candidates = await Food.find({ isActive: true })
+        .select('name localName category origin calories proteinG carbsG fatG fiberG sugarG sodiumMg servings defaultServingGrams dietTags allergens healthScore imageUrl isCommon')
+        .limit(120)
+        .lean();
+      if (candidates.length) {
+        const descriptions = candidates.map((item) =>
+          [item.name, item.localName, item.category, item.origin].filter(Boolean).join(' '),
+        );
+        const vectors = await embed([query.search, ...descriptions]);
+        if (vectors && vectors.length === candidates.length + 1) {
+          const queryVector = vectors[0].vector;
+          const ranked = candidates
+            .map((item, index) => ({ item, score: cosineSimilarity(queryVector, vectors[index + 1].vector) }))
+            .sort((a, b) => b.score - a.score)
+            .filter((entry) => entry.score >= 0.25)
+            .slice(0, limit);
+          items = ranked.map((entry) => entry.item);
+          total = items.length;
+        }
+      }
+    } catch {
+      // Preserve the normal empty state when semantic search is unavailable.
+    }
+  }
 
   let rankedItems = items;
   // Xenova embeddings rank matching catalogue entries by meaning, not only by
