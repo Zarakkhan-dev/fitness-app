@@ -325,6 +325,11 @@ export const FOODS: SeedFood[] = [
   ], ['vegetarian', 'vegan', 'gluten_free'], [], false),
 
   // ----------------------------- Sweets -----------------------------
+  food('white-sugar', 'White Sugar', 'Chini / Cheeni', 'sweets', 'global', 387, 0, 100, 0, 0, 100, 1, 5, [
+    { name: '1 tsp (4 g)', grams: 4, isDefault: true },
+    { name: '1 tbsp (12 g)', grams: 12, isDefault: false },
+    { name: '10 g', grams: 10, isDefault: false },
+  ], ['vegetarian', 'vegan', 'gluten_free', 'pescatarian', 'eggetarian', 'non_vegetarian'], []),
   food('dark-chocolate-70', 'Dark Chocolate (70%)', '', 'sweets', 'global', 598, 7.8, 45.9, 42.6, 10.9, 24, 20, 55, [
     { name: '2 squares (20 g)', grams: 20, isDefault: true },
   ], ['vegetarian'], ['dairy', 'nuts'], false),
