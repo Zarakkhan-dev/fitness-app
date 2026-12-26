@@ -53,7 +53,7 @@ COPY --from=web-build /workspace/mepro-web/.next/static ./web/.next/static
 COPY --from=web-build /workspace/mepro-web/public ./web/public
 COPY docker-entrypoint.sh ./docker-entrypoint.sh
 
-RUN mkdir -p /app/backend/uploads /app/backend/.cache/models \
+RUN mkdir -p /app/data/uploads /app/data/models \
  && chown -R node:node /app
 USER node
 
@@ -61,4 +61,4 @@ EXPOSE 10000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:10000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-CMD ["./docker-entrypoint.sh"]
+CMD ["sh", "./docker-entrypoint.sh"]
