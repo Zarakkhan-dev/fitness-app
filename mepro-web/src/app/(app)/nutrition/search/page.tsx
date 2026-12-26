@@ -53,6 +53,15 @@ function SearchContent() {
   );
 
   const foods = useMemo(() => searchQuery.data?.items ?? [], [searchQuery.data]);
+  const selectedServing = selected?.servings?.find((serving) => serving.name === unit);
+  const servingGrams = selectedServing?.grams ?? selected?.defaultServingGrams ?? 100;
+  const loggedGrams = Math.max(0, Number(quantity) || 0) * servingGrams;
+  const scaled = selected ? {
+    calories: Math.round(selected.calories * loggedGrams / 100),
+    proteinG: Math.round(selected.proteinG * loggedGrams / 100 * 10) / 10,
+    carbsG: Math.round(selected.carbsG * loggedGrams / 100 * 10) / 10,
+    fatG: Math.round(selected.fatG * loggedGrams / 100 * 10) / 10,
+  } : null;
 
   const openLogModal = (food: Food) => {
     setSelected(food);
@@ -121,7 +130,7 @@ function SearchContent() {
       {/* search */}
       <Card className="p-4">
         <Field
-          placeholder="Search foods..."
+          placeholder="Try rice, chini, chicken, roti, dahi..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           autoFocus
@@ -168,11 +177,11 @@ function SearchContent() {
         />
       ) : (
         <Stagger className="space-y-3">
-          {foods.map((food) => (
+          {foods.map((food, index) => (
             <StaggerItem key={food._id}>
               <Card className="flex flex-wrap items-center justify-between gap-4 p-4">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14.5px] font-semibold text-ink">{food.name}</p>
+                  <div className="flex flex-wrap items-center gap-2">\n                    <p className="truncate text-[14.5px] font-semibold text-ink">{food.name}</p>\n                    {index === 0 ? <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand">Best match</span> : null}\n                  </div>
                   <p className="text-[12px] text-mute">
                     {food.category ? formatEnumLabel(food.category) : ''}
                     {food.defaultServingGrams ? ` · ${food.defaultServingGrams} g` : ''}
