@@ -4,7 +4,7 @@ const normalize = (value: string): string => value.replace(/\/+$/, '');
 
 /** The MEPro API origin, without a trailing slash. */
 export const API_BASE_URL = normalize(
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5000/api',
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api',
 );
 
 /** Normal requests give up after 20 s. */
