@@ -63,8 +63,8 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="flex items-center justify-between px-5 py-5 sm:px-10">
+    <div className="auth-page flex min-h-dvh flex-col">
+      <header className="auth-header flex items-center justify-between px-5 py-5 sm:px-10">
         <Link href="/" className="flex items-center gap-2.5">
           <BrandMark size={32} />
           <span className="text-[15px] font-bold tracking-tight text-ink">MEPro</span>
@@ -74,9 +74,9 @@ function LoginForm() {
         </Link>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-5 pb-16">
-        <div className="w-full max-w-[420px]">
-          <div className="mb-7 text-center">
+      <main className="auth-main flex flex-1 items-center justify-center px-5 pb-16">
+        <div className="auth-panel w-full max-w-[420px]">
+          <div className="auth-intro mb-7 text-center">
             <h1 className="text-[26px] font-bold tracking-tight text-ink">Welcome back</h1>
             <p className="mt-1.5 text-[14px] text-sub">Sign in to pick up your training day.</p>
           </div>
