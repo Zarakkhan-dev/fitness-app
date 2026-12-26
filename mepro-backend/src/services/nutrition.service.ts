@@ -12,6 +12,7 @@ import { calculateCaloriesBurned, calculateMacros, HEALTH_DISCLAIMER } from '../
 import { rebuildDay, todayKey, EMPTY_NUTRITION } from './progress.service';
 import { evaluateAchievements } from './achievement.service';
 import { toObjectId } from './workout.service';
+import { embed, cosineSimilarity, isAiAvailable, lexicalSimilarity } from './ai/model.service';
 import {
   type ActivityLevel,
   type DietPreference,
@@ -116,9 +117,23 @@ export async function searchFoods(query: FoodSearchQuery): Promise<{
   const filter: QueryFilter<Record<string, unknown>> = { isActive: true };
 
   if (query.search) {
-    const nameMatch = containsFilter('name', query.search);
-    const localMatch = containsFilter('localName', query.search);
-    filter.$or = [nameMatch, localMatch];
+    // Common South Asian food names are included so everyday entries such as
+    // "chini" and "chawal" resolve to the same catalogue as sugar and rice.
+    const aliases: Record<string, string[]> = {
+      rice: ['rice', 'chawal'], chawal: ['rice', 'chawal'],
+      sugar: ['sugar', 'chini', 'cheeni'], chini: ['sugar', 'chini', 'cheeni'],
+      cheeni: ['sugar', 'chini', 'cheeni'], milk: ['milk', 'doodh'],
+      doodh: ['milk', 'doodh'], yogurt: ['yogurt', 'dahi', 'curd'],
+      dahi: ['yogurt', 'dahi', 'curd'], roti: ['roti', 'chapati'],
+      chapati: ['roti', 'chapati'], lentils: ['lentils', 'dal'],
+      dal: ['lentils', 'dal'], potato: ['potato', 'aloo'], aloo: ['potato', 'aloo'],
+    };
+    const normalised = query.search.trim().toLowerCase();
+    const terms = aliases[normalised] ?? [query.search];
+    filter.$or = terms.flatMap((term) => [
+      containsFilter('name', term),
+      containsFilter('localName', term),
+    ]);
   }
 
   if (query.category) filter.category = query.category;
@@ -154,8 +169,37 @@ export async function searchFoods(query: FoodSearchQuery): Promise<{
     Food.countDocuments(filter),
   ]);
 
+  let rankedItems = items;
+  // Xenova embeddings rank matching catalogue entries by meaning, not only by
+  // exact spelling. Nutrition values still come exclusively from Food records.
+  if (query.search && items.length > 1 && isAiAvailable()) {
+    try {
+      const candidates = items.slice(0, Math.min(items.length, 40));
+      const descriptions = candidates.map((item) =>
+        [item.name, item.localName, item.category, item.origin].filter(Boolean).join(' '),
+      );
+      const vectors = await embed([query.search, ...descriptions]);
+      if (vectors && vectors.length === candidates.length + 1) {
+        const queryVector = vectors[0].vector;
+        rankedItems = [...candidates].sort((a, b) => {
+          const aIndex = candidates.indexOf(a) + 1;
+          const bIndex = candidates.indexOf(b) + 1;
+          return cosineSimilarity(queryVector, vectors[bIndex].vector) -
+            cosineSimilarity(queryVector, vectors[aIndex].vector);
+        });
+      } else {
+        rankedItems = [...items].sort((a, b) =>
+          lexicalSimilarity(query.search!, [b.name, b.localName].filter(Boolean).join(' ')) -
+          lexicalSimilarity(query.search!, [a.name, a.localName].filter(Boolean).join(' ')),
+        );
+      }
+    } catch {
+      // Search must remain usable if the local model is unavailable.
+    }
+  }
+
   return {
-    items: items as unknown[],
+    items: rankedItems as unknown[],
     page,
     limit,
     total,
