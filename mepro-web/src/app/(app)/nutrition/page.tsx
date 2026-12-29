@@ -20,7 +20,7 @@ import { ErrorState, SkeletonList } from '@/components/states';
 import { LogFoodModal } from '@/components/log-modals';
 import { MacroBar, ProgressRing, TrendChart } from '@/components/charts';
 import { FadeIn, PageBody, Stagger, StaggerItem } from '@/components/motion';
-import { DropIcon, SearchIcon, TrashIcon } from '@/components/icons';
+import { DropIcon, SearchIcon, SparkIcon, TrashIcon } from '@/components/icons';
 
 export default function NutritionPage() {
   usePageTitle('Nutrition');
@@ -127,9 +127,10 @@ export default function NutritionPage() {
       {/* header */}
       <FadeIn className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-bold tracking-tight text-ink sm:text-[30px]">Nutrition</h1>
-          <p className="text-[13px] font-medium text-mute">
-            Fuel your training — log meals, hit your targets
+          <p className="text-[12px] font-bold tracking-[0.16em] text-brand-strong uppercase">Fuel & recovery</p>
+          <h1 className="mt-1 text-[28px] font-bold tracking-tight text-ink sm:text-[34px]">Nutrition</h1>
+          <p className="mt-1 text-[14px] text-sub">
+            Track meals, analyze foods instantly, and follow an auto-built diet plan.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -143,6 +144,20 @@ export default function NutritionPage() {
             Log food
           </Button>
         </div>
+      </FadeIn>
+
+      {/* AI nutrition studio shortcut */}
+      <FadeIn>
+        <Link
+          href="/smart"
+          className="card flex flex-wrap items-center justify-between gap-2 border-accent/25 bg-[linear-gradient(115deg,var(--c-brand-soft),var(--c-accent-soft))] px-4 py-2.5 transition hover:border-accent/50"
+        >
+          <span className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
+            <SparkIcon className="h-4 w-4 text-accent" />
+            AI food analyzer &amp; auto diet plan — analyze by photo, generate a plan and log in one place
+          </span>
+          <span className="text-[11.5px] font-semibold text-brand">Open studio →</span>
+        </Link>
       </FadeIn>
 
       {/* hero row */}

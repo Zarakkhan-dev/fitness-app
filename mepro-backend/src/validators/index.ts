@@ -383,4 +383,5 @@ export const reportSchema = z.object({
   reason: z.string().trim().min(3, 'Tell us why').max(500),
 });
 
+export { analyzeFoodBodySchema, dietPlanBodySchema } from './food-intelligence.validator';
 export { idParamSchema, paginationSchema, booleanQuery };

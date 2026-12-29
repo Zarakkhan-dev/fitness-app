@@ -18,6 +18,8 @@ export interface ModelStatus {
   configured: boolean;
   available: boolean;
   loaded: boolean;
+  warmupComplete: boolean;
+  models: { embedding: boolean; classifier: boolean; vision: boolean };
   modelId: string;
   loadMs: number | null;
   lastInferenceMs: number | null;
@@ -36,6 +38,7 @@ let inFlightWarmup: Promise<boolean> | null = null;
 
 // Only one process-wide warmup, even if several requests race.
 let warmupStarted = false;
+let warmupDone = false;
 
 function ensureCacheDir(): void {
   try {
@@ -122,16 +125,83 @@ async function getEmbeddingPipeline(): Promise<unknown> {
   return pipelinePromise;
 }
 
+let classifierPipelinePromise: Promise<unknown> | null = null;
+
+/** Cached singleton — loading DeBERTa per request was the main timeout cause. */
 async function getClassifierPipeline(): Promise<unknown> {
+  if (classifierPipelinePromise) return classifierPipelinePromise;
   const mod = await loadTransformers();
   if (!mod) return null;
-  try {
-    return await mod.pipeline('zero-shot-classification', env.AI_MODEL, PIPELINE_OPTIONS);
-  } catch (error) {
-    lastError = error instanceof Error ? error.message : String(error);
-    logger.warn('Classification model failed to load; using rule-based intent detection', { error: lastError });
-    return null;
-  }
+
+  classifierPipelinePromise = (async () => {
+    const startedAt = Date.now();
+    try {
+      const pipeline = await mod.pipeline('zero-shot-classification', env.AI_MODEL, PIPELINE_OPTIONS);
+      logger.info('Classifier model ready', { model: env.AI_MODEL, loadMs: Date.now() - startedAt });
+      return pipeline;
+    } catch (error) {
+      classifierPipelinePromise = null;
+      lastError = error instanceof Error ? error.message : String(error);
+      logger.warn('Classification model failed to load; using rule-based intent detection', { error: lastError });
+      return null;
+    }
+  })();
+
+  return classifierPipelinePromise;
+}
+
+let visionPipelinePromise: Promise<unknown> | null = null;
+
+/** Compact Food101 ConvNeXt model for on-device photo recognition. */
+async function getVisionPipeline(): Promise<unknown> {
+  if (!env.AI_ENABLED || !env.AI_VISION_ENABLED) return null;
+  const mod = await loadTransformers();
+  if (!mod) return null;
+  if (visionPipelinePromise) return visionPipelinePromise;
+
+  visionPipelinePromise = (async () => {
+    const startedAt = Date.now();
+    try {
+      const pipeline = await mod.pipeline('image-classification', env.AI_VISION_MODEL, PIPELINE_OPTIONS);
+      logger.info('Vision model ready', { model: env.AI_VISION_MODEL, loadMs: Date.now() - startedAt });
+      return pipeline;
+    } catch (error) {
+      visionPipelinePromise = null;
+      lastError = error instanceof Error ? error.message : String(error);
+      logger.warn('Vision model failed to load', { error: lastError });
+      return null;
+    }
+  })();
+
+  return visionPipelinePromise;
+}
+
+let generationPipelinePromise: Promise<unknown> | null = null;
+
+async function getGenerationPipeline(): Promise<unknown> {
+  if (!env.AI_ENABLED || !env.AI_GENERATION_ENABLED || !env.AI_GENERATION_MODEL) return null;
+  const mod = await loadTransformers();
+  if (!mod) return null;
+  if (generationPipelinePromise) return generationPipelinePromise;
+
+  generationPipelinePromise = (async () => {
+    const startedAt = Date.now();
+    try {
+      const pipeline = await mod.pipeline('text-generation', env.AI_GENERATION_MODEL, {
+        dtype: 'q4',
+        session_options: PIPELINE_OPTIONS.session_options,
+      });
+      logger.info('Generation model ready', { model: env.AI_GENERATION_MODEL, loadMs: Date.now() - startedAt });
+      return pipeline;
+    } catch (error) {
+      generationPipelinePromise = null;
+      lastError = error instanceof Error ? error.message : String(error);
+      logger.warn('Generation model failed to load', { error: lastError });
+      return null;
+    }
+  })();
+
+  return generationPipelinePromise;
 }
 
 class TimeoutError extends Error {
@@ -166,24 +236,28 @@ export interface EmbeddingVector {
  * it so cosine similarity reduces to a dot product.
  */
 export async function embed(texts: string[]): Promise<EmbeddingVector[] | null> {
-  const pipeline = await withTimeout(getEmbeddingPipeline(), env.AI_TIMEOUT_MS * 2, 'embedding model load');
+  const pipeline = await withTimeout(getEmbeddingPipeline(), env.AI_TIMEOUT_MS * 6, 'embedding model load');
   if (!pipeline) return null;
 
   const startedAt = Date.now();
   try {
+  const run = pipeline as (input: string[], opts: unknown) => Promise<{ data: Float32Array; dims: number[] }>;
+  const vectors: EmbeddingVector[] = [];
+  const BATCH = 48;
+  let dims = 0;
+
+  // Batching keeps each ONNX call short so 300 catalogue descriptions never
+  // hit the inference timeout on a modest CPU.
+  for (let offset = 0; offset < texts.length; offset += BATCH) {
+    const chunk = texts.slice(offset, offset + BATCH);
     const result = (await withTimeout(
-      (pipeline as (input: string[], opts: unknown) => Promise<{ data: Float32Array; dims: number[] }>)(
-        texts,
-        { pooling: 'mean', normalize: true },
-      ),
-      env.AI_TIMEOUT_MS,
+      run(chunk, { pooling: 'mean', normalize: true }),
+      env.AI_TIMEOUT_MS * 2,
       'embedding inference',
     )) as { data: Float32Array; dims: number[] };
 
-    const dims = result.dims.at(-1) ?? 0;
-    const count = texts.length;
-    const vectors: EmbeddingVector[] = [];
-
+    dims = result.dims.at(-1) ?? dims;
+    const count = chunk.length;
     for (let i = 0; i < count; i += 1) {
       const start = i * dims;
       vectors.push({
@@ -192,6 +266,7 @@ export async function embed(texts: string[]): Promise<EmbeddingVector[] | null> 
         ms: Date.now() - startedAt,
       });
     }
+  }
 
     lastError = null;
     return vectors;
@@ -209,7 +284,7 @@ export interface ClassificationResult {
 
 /** Zero-shot intent classification. Returns null if the model is unavailable. */
 export async function classify(text: string, labels: string[]): Promise<ClassificationResult[] | null> {
-  const pipeline = await withTimeout(getClassifierPipeline(), env.AI_TIMEOUT_MS * 3, 'classifier model load');
+  const pipeline = await withTimeout(getClassifierPipeline(), env.AI_TIMEOUT_MS * 6, 'classifier model load');
   if (!pipeline) return null;
 
   try {
@@ -227,6 +302,60 @@ export async function classify(text: string, labels: string[]): Promise<Classifi
   } catch (error) {
     lastError = error instanceof Error ? error.message : String(error);
     logger.warn('Classification inference failed; using rule-based intent detection', { error: lastError });
+    return null;
+  }
+}
+
+export interface VisionPrediction {
+  label: string;
+  score: number;
+}
+
+/** Local food photo classification. Returns null when the model is unavailable. */
+export async function imageClassify(
+  image: Uint8Array | string,
+  topK = 5,
+): Promise<VisionPrediction[] | null> {
+  const pipeline = await withTimeout(getVisionPipeline(), env.AI_TIMEOUT_MS * 8, 'vision model load');
+  if (!pipeline) return null;
+
+  try {
+    const result = (await withTimeout(
+      (pipeline as (input: Uint8Array | string, opts: unknown) => Promise<{ label: string; score: number }[]>)(
+        image,
+        { topk: topK },
+      ),
+      env.AI_TIMEOUT_MS,
+      'vision inference',
+    )) as { label: string; score: number }[];
+
+    lastError = null;
+    return result.map((item) => ({ label: item.label, score: item.score }));
+  } catch (error) {
+    lastError = error instanceof Error ? error.message : String(error);
+    logger.warn('Vision inference failed', { error: lastError });
+    return null;
+  }
+}
+
+/** Optional instruction-tuned local generation (opt-in via env). */
+export async function generateText(prompt: string, maxNewTokens = 320): Promise<string | null> {
+  const pipeline = await withTimeout(getGenerationPipeline(), env.AI_TIMEOUT_MS * 6, 'generation model load');
+  if (!pipeline) return null;
+
+  try {
+    const output = (await withTimeout(
+      (pipeline as (input: string, opts: unknown) => Promise<{ generated_text: string }[]>)(
+        prompt,
+        { max_new_tokens: maxNewTokens, do_sample: false },
+      ),
+      env.AI_TIMEOUT_MS * 2,
+      'generation inference',
+    )) as { generated_text?: string }[];
+    return output[0]?.generated_text?.trim() ?? null;
+  } catch (error) {
+    lastError = error instanceof Error ? error.message : String(error);
+    logger.warn('Generation inference failed', { error: lastError });
     return null;
   }
 }
@@ -266,7 +395,9 @@ export function lexicalSimilarity(a: string, b: string): number {
 }
 
 export function isAiAvailable(): boolean {
-  return env.AI_ENABLED && lastError === null;
+  // Text/vision models are cached singletons; availability follows the core
+  // embedding model so an optional vision hiccup never disables food text AI.
+  return env.AI_ENABLED && Boolean(pipelinePromise && pipelineLoadMs !== null);
 }
 
 export function getModelStatus(): ModelStatus {
@@ -274,6 +405,12 @@ export function getModelStatus(): ModelStatus {
     configured: env.AI_ENABLED,
     available: isAiAvailable(),
     loaded: Boolean(transformersPromise && pipelineLoadMs !== null),
+    warmupComplete: warmupDone,
+    models: {
+      embedding: Boolean(pipelinePromise && pipelineLoadMs !== null),
+      classifier: Boolean(classifierPipelinePromise),
+      vision: Boolean(visionPipelinePromise),
+    },
     modelId: env.AI_EMBEDDING_MODEL,
     loadMs: pipelineLoadMs ?? transformersLoadMs,
     lastInferenceMs: null,
@@ -295,12 +432,26 @@ export function warmupModels(): void {
   warmupStarted = true;
 
   inFlightWarmup = (async () => {
-    const pipeline = await getEmbeddingPipeline();
-    if (!pipeline) return false;
-    // Run one tiny inference so the first real request does not pay graph init.
+    const startedAt = Date.now();
+    // Load each pipeline exactly once, sequentially, so a small CPU is not
+    // oversubscribed by parallel ONNX graph initialisation.
+    const embedding = await getEmbeddingPipeline();
+    if (!embedding) return false;
     await embed(['warmup']);
+    await getClassifierPipeline();
+    warmupDone = true;
+    logger.info('Local text AI models loaded', { totalMs: Date.now() - startedAt });
+    if (env.AI_VISION_ENABLED) {
+      // Prefetch the ~34 MB vision weights once in the background so the first
+      // photo does not have to wait, without holding up text analysis.
+      void getVisionPipeline();
+    }
     return true;
   })().catch((error) => {
+    // Allow a later request to retry only if startup loading failed; successful
+    // pipelines stay cached and are reused without reloading.
+    warmupStarted = false;
+    warmupDone = false;
     logger.warn('AI warmup failed', { error });
     return false;
   });
@@ -315,6 +466,10 @@ export async function waitForWarmup(): Promise<boolean> {
 export function resetModelStateForTests(): void {
   transformersPromise = null;
   pipelinePromise = null;
+  classifierPipelinePromise = null;
+  visionPipelinePromise = null;
+  generationPipelinePromise = null;
+  warmupDone = false;
   transformersLoadMs = null;
   pipelineLoadMs = null;
   lastError = null;
@@ -324,5 +479,6 @@ export function resetModelStateForTests(): void {
 
 export const AI_MODEL_ID = env.AI_MODEL;
 export const AI_EMBEDDING_MODEL_ID = env.AI_EMBEDDING_MODEL;
+export const AI_VISION_MODEL_ID = env.AI_VISION_MODEL;
 export const AI_ENABLED = env.AI_ENABLED;
 export const AI_CACHE_DIR = env.aiCachePath;

@@ -1,7 +1,8 @@
 import type { Request, Response } from 'express';
 import * as recommendationService from '../services/ai/recommendation.service';
 import * as assistantService from '../services/ai/assistant.service';
-import { getModelStatus, isAiAvailable, waitForWarmup } from '../services/ai/model.service';
+import * as foodIntelligenceService from '../services/ai/food-intelligence.service';
+import { getModelStatus, isAiAvailable, waitForWarmup, warmupModels, AI_VISION_MODEL_ID } from '../services/ai/model.service';
 import { sendCreated, sendSuccess } from '../utils/response';
 import { getValidatedQuery } from '../middleware/validation.middleware';
 import { toObjectId } from '../services/workout.service';
@@ -43,6 +44,26 @@ export async function ask(req: Request, res: Response): Promise<Response> {
   return sendCreated(res, { ...reply, conversationId: conversation }, 'Answer ready');
 }
 
+/** Local Xenova food analysis: text query or photo -> full nutrition breakdown. */
+export async function analyzeFood(req: Request, res: Response): Promise<Response> {
+  const { query, image, caption, servingGrams } = req.body as {
+    query?: string;
+    image?: string;
+    caption?: string;
+    servingGrams?: number;
+  };
+  const result = image
+    ? await foodIntelligenceService.analyzeFoodImage(image, req.user!.id, caption)
+    : await foodIntelligenceService.analyzeFoodText(query ?? '', req.user!.id, servingGrams);
+  return sendSuccess(res, result, 'Food analyzed');
+}
+
+/** Local Xenova diet plan built from the live food catalogue + user profile. */
+export async function generateDietPlan(req: Request, res: Response): Promise<Response> {
+  const plan = await foodIntelligenceService.generateAiDietPlan(req.user!.id, req.body);
+  return sendCreated(res, plan, 'Diet plan generated');
+}
+
 export async function listConversations(req: Request, res: Response): Promise<Response> {
   const conversations = await assistantService.listConversations(req.user!.id, 20);
   return sendSuccess(res, conversations, 'Conversations');
@@ -65,24 +86,34 @@ export async function deleteConversation(req: Request, res: Response): Promise<R
  * status" panel and for verifying the fallback path actually works.
  */
 export async function status(_req: Request, res: Response): Promise<Response> {
+  // Models are warmed once at boot; start them defensively if that did not run.
+  warmupModels();
   const model = getModelStatus();
   return sendSuccess(
     res,
     {
+      ready: model.warmupComplete,
       available: isAiAvailable(),
       model,
+      visionModel: AI_VISION_MODEL_ID,
       fallbackActive: !isAiAvailable(),
-      message: isAiAvailable()
-        ? 'The AI model is loaded and recommendations are being personalised.'
-        : 'Running the built-in rule engine. Every feature works without the AI model.',
+      message: model.warmupComplete
+        ? 'Local AI models are loaded and reused for every request.'
+        : 'Local AI models are loading once at startup; analysis stays available.',
     },
     'AI status',
   );
 }
 
 export async function warmup(_req: Request, res: Response): Promise<Response> {
-  const ready = await waitForWarmup();
-  return sendSuccess(res, { ready }, ready ? 'AI model ready' : 'AI model still loading or unavailable');
+  warmupModels();
+  await waitForWarmup();
+  const model = getModelStatus();
+  return sendSuccess(
+    res,
+    { ready: model.warmupComplete, model },
+    model.warmupComplete ? 'Local AI models ready' : 'Local AI models still loading or unavailable',
+  );
 }
 
 export async function suggestedQuestions(_req: Request, res: Response): Promise<Response> {

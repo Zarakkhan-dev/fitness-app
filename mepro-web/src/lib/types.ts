@@ -823,8 +823,79 @@ export interface AssistantConversation extends Id {
   messages?: AssistantMessage[];
 }
 
+export interface LocalModelStatus {
+  configured: boolean;
+  available: boolean;
+  loaded: boolean;
+  warmupComplete: boolean;
+  models: { embedding: boolean; classifier: boolean; vision: boolean };
+  modelId: string;
+  loadMs: number | null;
+  lastInferenceMs: number | null;
+  lastError: string | null;
+  device: string;
+}
+
 export interface AiStatus {
-  ready: boolean;
+  ready?: boolean;
+  available?: boolean;
+  model?: LocalModelStatus;
+  visionModel?: string;
+  fallbackActive?: boolean;
+  message?: string;
+}
+
+/** Response from POST /ai/food/analyze (Xenova text / vision + food catalogue). */
+export interface AnalyzedFood {
+  name: string;
+  localName?: string;
+  foodId?: string;
+  serving: string;
+  servingGrams: number;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  fiberG: number;
+  category: string;
+  tags: string[];
+  tip: string;
+  confidence: number;
+  provider: 'xenova-embedding' | 'xenova-vision' | 'rules';
+  detectedLabel?: string;
+  visionModel?: string;
+  visionUnavailable?: boolean;
+  alternatives: { foodId: string; name: string; calories: number; score: number }[];
+  disclaimer: string;
+}
+
+export interface DietPlanMeal {
+  meal: string;
+  time: string;
+  foodId: string;
+  foodName: string;
+  servingGrams: number;
+  servingLabel: string;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  note: string;
+}
+
+export interface GeneratedDietPlan {
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  waterMl: number;
+  bmi?: number;
+  bmiLabel?: string;
+  goal: 'fat_loss' | 'maintain' | 'muscle_gain';
+  summary: string;
+  provider: 'xenova-classifier+retrieval' | 'rules';
+  meals: DietPlanMeal[];
+  disclaimer: string;
 }
 
 export interface ConversationListResult {

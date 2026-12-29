@@ -31,6 +31,9 @@ const envSchema = z.object({
   AI_MODEL: z.string().default('Xenova/nli-deberta-v3-xsmall'),
   /** Compact sentence-transformer used for semantic similarity + retrieval. */
   AI_EMBEDDING_MODEL: z.string().default('Xenova/all-MiniLM-L6-v2'),
+  /** Local vision model for food photo recognition (ONNX / Transformers.js). */
+  AI_VISION_MODEL: z.string().default('juan1211/pratos-convnext-tiny-food101'),
+  AI_VISION_ENABLED: booleanish.default(true),
   /** Optional instruction-tuned generator. Disabled unless explicitly enabled. */
   AI_GENERATION_MODEL: z.string().default(''),
   AI_ENABLED: booleanish.default(true),

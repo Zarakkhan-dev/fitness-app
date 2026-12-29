@@ -10,5 +10,5 @@ export const API_BASE_URL = normalize(
 /** Normal requests give up after 20 s. */
 export const REQUEST_TIMEOUT_MS = 20_000;
 
-/** The assistant may have to load a local model on first use. */
-export const AI_REQUEST_TIMEOUT_MS = 60_000;
+/** Local Xenova models load once on startup; allow generous cold-load time. */
+export const AI_REQUEST_TIMEOUT_MS = 180_000;

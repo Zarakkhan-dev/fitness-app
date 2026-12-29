@@ -17,6 +17,8 @@ import type {
   AchievementSummary,
   AccountSummary,
   AiStatus,
+  AnalyzedFood,
+  GeneratedDietPlan,
   AssistantConversation,
   AssistantReply,
   AuthResult,
@@ -484,6 +486,36 @@ export const aiApi = {
 
   async status(): Promise<AiStatus> {
     return api.get<AiStatus>('/ai/status');
+  },
+
+  /** Waits for the single startup model load; later calls reuse cached models. */
+  async warmup(): Promise<{ ready: boolean }> {
+    return aiRequest<{ ready: boolean }>('/ai/warmup');
+  },
+
+  /** Pure local Xenova analysis of a food name or photo. */
+  async analyzeFood(payload: {
+    query?: string;
+    image?: string;
+    caption?: string;
+    servingGrams?: number;
+  }): Promise<AnalyzedFood> {
+    return aiRequest<AnalyzedFood>('/ai/food/analyze', payload);
+  },
+
+  /** Pure local Xenova diet plan built from profile + live food catalogue. */
+  async generateDietPlan(payload: {
+    age?: number;
+    gender?: 'male' | 'female' | 'other';
+    weightKg?: number;
+    heightCm?: number;
+    activity?: 'low' | 'moderate' | 'high';
+    goal?: 'fat_loss' | 'maintain' | 'muscle_gain';
+    dietPreference?: string;
+    allergies?: string[];
+    calorieTarget?: number;
+  }): Promise<GeneratedDietPlan> {
+    return aiRequest<GeneratedDietPlan>('/ai/diet-plan', payload);
   },
 };
 

@@ -255,7 +255,7 @@ export default function CoachPage() {
                           </div>
                         </div>
                       ) : (
-                        <div className="max-w-[80%] rounded-2xl bg-brand px-4 py-2 text-white">
+                        <div className="max-w-[80%] rounded-2xl bg-brand px-4 py-2 text-on-brand">
                           <p className="whitespace-pre-wrap text-[14px] leading-relaxed">{m.content}</p>
                         </div>
                       )}

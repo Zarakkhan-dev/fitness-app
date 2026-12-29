@@ -16,7 +16,7 @@ function base(props: IconProps) {
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
-    strokeWidth: 1.9,
+    strokeWidth: 2.1,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
     'aria-hidden': true,
@@ -145,6 +145,13 @@ export const DropIcon = (p: IconProps) => (
   </svg>
 );
 
+export const CameraIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4 8.5h3l1.5-2h7L17 8.5h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z" />
+    <circle cx="12" cy="13" r="3.2" />
+  </svg>
+);
+
 export const ScaleIcon = (p: IconProps) => (
   <svg {...base(p)}>
     <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
@@ -267,5 +274,79 @@ export const RefreshIcon = (p: IconProps) => (
 export const FlagIcon = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M5.5 21V4.5h9l-1 3 4.5.001V15l-4.5-.001 1 3h-9" />
+  </svg>
+);
+
+export const GlobeIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17M12 3.5c2.6 2.4 4 5.2 4 8.5s-1.4 6.1-4 8.5c-2.6-2.4-4-5.2-4-8.5s1.4-6.1 4-8.5Z" />
+  </svg>
+);
+
+/* ------------------------------------------------------------ badge icons */
+
+export const BookIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h12.5v15.5H7a2.5 2.5 0 0 0-2.5 2.5V5.5Z" />
+    <path d="M4.5 18.5A2.5 2.5 0 0 1 7 21h12.5" />
+    <path d="M8.5 7.5h7M8.5 11h5" />
+  </svg>
+);
+
+export const ClipboardIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <rect x="5" y="4.5" width="14" height="16" rx="2" />
+    <path d="M9 4.5V3.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1" />
+    <path d="M8.5 10h7M8.5 14h7M8.5 17.5h4" />
+  </svg>
+);
+
+export const CrownIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M3.5 8.5 7 12l5-6.5L17 12l3.5-3.5-1.5 9.5H5L3.5 8.5Z" />
+    <path d="M5 20.5h14" />
+  </svg>
+);
+
+export const FlowerIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M12 12c-2.5-2.2-2.5-5.5 0-7.5 2.5 2 2.5 5.3 0 7.5Z" />
+    <path d="M12 12c2.2-2.5 5.5-2.5 7.5 0-2 2.5-5.3 2.5-7.5 0Z" />
+    <path d="M12 12c2.5 2.2 2.5 5.5 0 7.5-2.5-2-2.5-5.3 0-7.5Z" />
+    <path d="M12 12c-2.2 2.5-5.5 2.5-7.5 0 2-2.5 5.3-2.5 7.5 0Z" />
+    <circle cx="12" cy="12" r="1.4" fill="currentColor" />
+  </svg>
+);
+
+export const SunriseIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M3 18h18M6 21h12" />
+    <path d="M7 15.5a5.5 5.5 0 0 1 11 0" />
+    <path d="M12 3v3M5.2 6.2 7.4 8.4M18.8 6.2 16.6 8.4" />
+  </svg>
+);
+
+export const UserCheckIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="9.5" cy="8" r="3.4" />
+    <path d="M3 19c.7-3.3 3.2-5.2 6.5-5.2 1.3 0 2.5.3 3.5.9" />
+    <circle cx="17.5" cy="17.5" r="3.5" />
+    <path d="m16 17.5 1.2 1.2 2.3-2.4" />
+  </svg>
+);
+
+export const MedalIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="14.5" r="5.5" />
+    <path d="M8.5 9.6 6 3h3.5l2.5 5M15.5 9.6 18 3h-3.5L12 8" />
+    <path d="m10.5 14.5 1 1 2-2.2" />
+  </svg>
+);
+
+export const LockIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <rect x="5.5" y="10.5" width="13" height="10" rx="2" />
+    <path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7" />
   </svg>
 );

@@ -367,6 +367,12 @@ export const FOODS: SeedFood[] = [
   food('chicken-biryani-cooked', 'Chicken Biryani (cooked)', 'Biryani', 'prepared_dishes', 'south_asian', 180, 7.5, 24, 6.5, 1.2, 1.8, 420, 58, [
     { name: '1 plate (350 g)', grams: 350, isDefault: true },
   ], ['non_vegetarian', 'eggetarian'], ['dairy']),
+  food('chicken-pulao-cooked', 'Chicken Pulao (cooked)', 'Pulao', 'prepared_dishes', 'south_asian', 165, 8.2, 22, 5.2, 1.4, 1.5, 410, 64, [
+    { name: '1 plate (350 g)', grams: 350, isDefault: true },
+  ], ['non_vegetarian', 'eggetarian'], ['dairy']),
+  food('veg-pulao-cooked', 'Veg Pulao (cooked)', 'Veg Pulao', 'prepared_dishes', 'south_asian', 150, 3.8, 26, 3.6, 2.2, 1.4, 390, 68, [
+    { name: '1 plate (350 g)', grams: 350, isDefault: true },
+  ], ['vegetarian', 'vegan', 'eggetarian'], []),
   food('veg-biryani-cooked', 'Veg Biryani (cooked)', 'Veg Biryani', 'prepared_dishes', 'south_asian', 170, 4.2, 28, 4.8, 1.5, 1.6, 400, 62, [
     { name: '1 plate (350 g)', grams: 350, isDefault: true },
   ], ['vegetarian', 'vegan', 'eggetarian'], []),

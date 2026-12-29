@@ -78,6 +78,8 @@ Day-level parameters (`day`, `targetDate`, `startDate`, `endDate`) are calendar 
 | Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
 | `POST` | `/api/ai/assistant` | yes | Ask the assistant; unsafe medical asks are screened |
+| `POST` | `/api/ai/food/analyze` | yes | Xenova text/vision food analysis (calories, macros, tips) |
+| `POST` | `/api/ai/diet-plan` | yes | Generate a personalised local-AI diet plan from profile + catalogue |
 | `GET` | `/api/ai/assistant/conversations` | yes | Past assistant conversations |
 | `DELETE` | `/api/ai/assistant/conversations/:id` | yes | Delete a conversation |
 | `GET` | `/api/ai/assistant/conversations/:id` | yes | One conversation with its messages |

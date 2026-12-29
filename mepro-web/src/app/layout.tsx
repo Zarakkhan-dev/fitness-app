@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s · MEPro",
   },
   description:
-    "MEPro tracks workouts, yoga, nutrition, hydration and progress, with goals, achievements, a community feed and an on-device AI coach.",
+    "MEPro combines workouts, nutrition and progress tracking with on-device AI food photo analysis and an automatic personalised diet plan.",
   applicationName: "MEPro",
   manifest: undefined,
 };
@@ -33,8 +33,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f8fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0e14" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f6f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1410" },
   ],
 };
 
@@ -50,6 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full`}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>

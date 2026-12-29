@@ -53,15 +53,6 @@ function SearchContent() {
   );
 
   const foods = useMemo(() => searchQuery.data?.items ?? [], [searchQuery.data]);
-  const selectedServing = selected?.servings?.find((serving) => serving.name === unit);
-  const servingGrams = selectedServing?.grams ?? selected?.defaultServingGrams ?? 100;
-  const loggedGrams = Math.max(0, Number(quantity) || 0) * servingGrams;
-  const scaled = selected ? {
-    calories: Math.round(selected.calories * loggedGrams / 100),
-    proteinG: Math.round(selected.proteinG * loggedGrams / 100 * 10) / 10,
-    carbsG: Math.round(selected.carbsG * loggedGrams / 100 * 10) / 10,
-    fatG: Math.round(selected.fatG * loggedGrams / 100 * 10) / 10,
-  } : null;
 
   const openLogModal = (food: Food) => {
     setSelected(food);

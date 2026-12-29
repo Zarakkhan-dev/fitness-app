@@ -25,6 +25,7 @@ import { usePageTitle } from '@/hooks/use-page-title';
 import { useAuth } from '@/providers/auth-provider';
 import { dashboardApi } from '@/lib/endpoints';
 import { Button, Card, Pill, ProgressBar, Section } from '@/components/ui';
+import { BadgeIcon } from '@/components/badge-icon';
 import { EmptyState, ErrorState, InlineNotice, SkeletonList } from '@/components/states';
 import { MacroBar, ProgressRing, WeekStrip, type WeekDay } from '@/components/charts';
 import { FadeIn, Stagger, StaggerItem } from '@/components/motion';
@@ -91,9 +92,9 @@ function MetricTile({
   action?: React.ReactNode;
 }) {
   return (
-    <Card className="p-5">
+    <Card className="p-5 transition-shadow hover:shadow-[0_22px_50px_-30px_rgba(40,70,20,.35)]">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h3 className="text-[13.5px] font-bold tracking-wide text-mute uppercase">{title}</h3>
+        <h3 className="text-[12.5px] font-bold tracking-[0.1em] text-mute uppercase">{title}</h3>
         {action}
       </div>
       {children}
@@ -169,38 +170,50 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       {/* ---------------------------------------------------------- header */}
-      <FadeIn className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-[13px] font-medium text-mute">
-            {new Date(`${data.date}T00:00:00Z`).toLocaleDateString(undefined, {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-            })}
-          </p>
-          <h1 className="mt-0.5 text-[26px] font-bold tracking-tight text-ink sm:text-[30px]">
-            {greetingByHour()}, {data.userName?.split(' ')[0] || 'there'}
-          </h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Pill tone={streak.activeToday ? 'success' : 'neutral'} className="!px-3 !py-1.5 !text-[12.5px]">
-            <FireIcon className="h-3.5 w-3.5" />
-            {streak.current}-day streak
-          </Pill>
-          <Button variant="secondary" size="sm" onClick={() => setWeightOpen(true)}>
-            <ScaleIcon className="h-4 w-4" />
-            Log weight
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => setWaterOpen(true)}>
-            <DropIcon className="h-4 w-4" />
-            Log water
-          </Button>
-          <Link href="/nutrition/search">
-            <Button size="sm">
-              <NutritionIcon className="h-4 w-4" />
-              Log food
-            </Button>
-          </Link>
+      <FadeIn>
+        <div className="relative overflow-hidden rounded-3xl border border-brand/20 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--c-brand-soft)_90%,white),var(--c-surface)_45%,color-mix(in_srgb,var(--c-info-soft)_70%,var(--c-surface)))] p-5 sm:p-7">
+          <div className="pointer-events-none absolute -top-16 -right-10 h-56 w-56 rounded-full bg-brand/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-10 left-1/3 h-40 w-40 rounded-full bg-info/10 blur-3xl" />
+          <div className="relative flex flex-wrap items-start justify-between gap-5">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-2 rounded-full bg-surface/80 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-brand-strong uppercase ring-1 ring-line">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+                {new Date(`${data.date}T00:00:00Z`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+              </p>
+              <h1 className="mt-3 text-[30px] font-bold tracking-tight text-ink sm:text-[38px]">
+                {greetingByHour()}, {data.userName?.split(' ')[0] || 'there'}
+              </h1>
+              <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-sub">
+                Your day at a glance — calories, hydration, movement, and goals. Log fast, stay consistent, and let MEPro keep the plan on track.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <Pill tone={streak.activeToday ? 'success' : 'neutral'} className="!px-3 !py-1.5 !text-[12.5px]">
+                  <FireIcon className="h-3.5 w-3.5" />
+                  {streak.current}-day streak
+                </Pill>
+                <Pill tone="brand" className="!px-3 !py-1.5 !text-[12.5px]">
+                  <BoltIcon className="h-3.5 w-3.5" />
+                  {formatCalories(today.calories.consumed)} eaten today
+                </Pill>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" size="sm" onClick={() => setWeightOpen(true)}>
+                <ScaleIcon className="h-4 w-4" />
+                Log weight
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => setWaterOpen(true)}>
+                <DropIcon className="h-4 w-4" />
+                Log water
+              </Button>
+              <Link href="/nutrition/search">
+                <Button size="sm">
+                  <NutritionIcon className="h-4 w-4" />
+                  Log food
+                </Button>
+              </Link>
+            </div>
+          </div>
         </div>
       </FadeIn>
 
@@ -208,7 +221,7 @@ export default function DashboardPage() {
         <FadeIn>
           <Link href="/train/session" className="block">
             <Card className="flex items-center gap-4 border-brand/40 bg-brand-soft/60 p-4">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand text-white">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand text-on-brand">
                 <PlayIcon className="h-5 w-5" />
               </span>
               <div className="min-w-0 flex-1">
@@ -448,6 +461,30 @@ export default function DashboardPage() {
         </FadeIn>
       </div>
 
+      {/* ------------------------------------------- AI studio shortcut */}
+      <FadeIn>
+        <Link
+          href="/smart"
+          className="card group flex flex-wrap items-center justify-between gap-3 border-accent/25 bg-[linear-gradient(115deg,var(--c-brand-soft),var(--c-accent-soft))] px-4 py-3 transition hover:border-accent/50"
+        >
+          <div className="flex items-center gap-3">
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-surface text-accent shadow-sm">
+              <SparkIcon className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-[13px] font-bold text-ink">AI Nutrition Studio</p>
+              <p className="text-[11.5px] text-sub">
+                Analyze food by name or photo, generate your AI diet plan and log meals — all on one page.
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-brand group-hover:underline">
+            Open studio
+            <ChevronRightIcon className="h-3.5 w-3.5" />
+          </span>
+        </Link>
+      </FadeIn>
+
       {/* -------------------------------------------- goals + achievements */}
       <div className="grid gap-4 lg:grid-cols-2">
         <FadeIn delay={0.1}>
@@ -528,8 +565,8 @@ export default function DashboardPage() {
                 <ul className="space-y-2.5">
                   {recentAchievements.map((achievement) => (
                     <li key={achievement.key} className="flex items-center gap-3 rounded-xl bg-alt/70 px-3 py-2.5">
-                      <span className="text-[17px]" aria-hidden>
-                        {achievement.icon ?? '🏅'}
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                        <BadgeIcon icon={achievement.icon} className="h-4 w-4" />
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate text-[13.5px] font-semibold text-ink">
@@ -558,7 +595,7 @@ export default function DashboardPage() {
         <FadeIn delay={0.16}>
           <Link href="/notifications" className="block">
             <Card className="flex items-center gap-3.5 border-warning/35 bg-warning-soft/60 p-4">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-warning text-white">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-warning-soft text-warning">
                 <BoltIcon className="h-4.5 w-4.5" />
               </span>
               <div className="min-w-0 flex-1">

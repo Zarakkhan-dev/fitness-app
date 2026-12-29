@@ -3,7 +3,14 @@ import * as controller from '../controllers/ai.controller';
 import { validate } from '../middleware/validation.middleware';
 import { requireAuth } from '../middleware/auth.middleware';
 import { aiRateLimiter } from '../middleware/rate-limit.middleware';
-import { assistantQuerySchema, feedbackSchema, idParamSchema, recommendationQuerySchema } from '../validators';
+import {
+  analyzeFoodBodySchema,
+  assistantQuerySchema,
+  dietPlanBodySchema,
+  feedbackSchema,
+  idParamSchema,
+  recommendationQuerySchema,
+} from '../validators';
 
 const router = Router();
 router.use(requireAuth);
@@ -23,6 +30,8 @@ router.post(
 );
 
 router.post('/assistant', aiRateLimiter, validate({ query: assistantQuerySchema }), controller.ask);
+router.post('/food/analyze', aiRateLimiter, validate({ body: analyzeFoodBodySchema }), controller.analyzeFood);
+router.post('/diet-plan', aiRateLimiter, validate({ body: dietPlanBodySchema }), controller.generateDietPlan);
 router.get('/assistant/conversations', controller.listConversations);
 router.get('/assistant/conversations/:id', validate({ params: idParamSchema }), controller.getConversation);
 router.delete('/assistant/conversations/:id', validate({ params: idParamSchema }), controller.deleteConversation);
