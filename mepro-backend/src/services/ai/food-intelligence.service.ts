@@ -463,14 +463,15 @@ export async function generateAiDietPlan(userId: string, input: DietPlanRequest)
   const allergies = input.allergies ?? user?.allergies ?? [];
   const dietPreference = input.dietPreference ?? user?.dietPreference ?? undefined;
 
+  // Map the user's catalogue goal types to the diet planner's goal vocabulary.
+  const userGoal: DietPlanRequest['goal'] = context.goals.includes('weight_loss')
+    ? 'fat_loss'
+    : context.goals.includes('muscle_gain') || context.goals.includes('weight_gain')
+      ? 'muscle_gain'
+      : 'maintain';
+
   // Let the local zero-shot classifier interpret the goal phrasing.
-  let goal = input.goal ?? (
-    context.goals.includes('weight_loss') || context.goals.includes('fat_loss')
-      ? 'fat_loss'
-      : context.goals.includes('muscle_gain')
-        ? 'muscle_gain'
-        : 'maintain'
-  );
+  let goal = input.goal ?? userGoal;
   const labels = ['fat loss', 'muscle gain', 'maintenance'];
   const intent = await classify(`My fitness goal is ${goal.replace('_', ' ')}`, labels);
   if (intent?.[0] && intent[0].score >= 0.5) {

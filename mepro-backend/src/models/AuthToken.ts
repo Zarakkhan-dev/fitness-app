@@ -25,7 +25,7 @@ authTokenSchema.index({ userId: 1, type: 1 });
 authTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export type AuthTokenAttributes = InferSchemaType<typeof authTokenSchema>;
-export type AuthTokenDocument = ReturnType<typeof model<AuthTokenAttributes>>;
+export type AuthTokenDocument = HydratedDocument<AuthTokenAttributes>;
 export type AuthTokenModel = Model<AuthTokenAttributes>;
 
 export const AuthToken = model<AuthTokenAttributes>('AuthToken', authTokenSchema) as AuthTokenModel;
